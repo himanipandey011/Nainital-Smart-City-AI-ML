@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Nainital Smart City</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f0f4f0;
+            display: flex;
+        }
+
+        /* ── Sidebar ── */
+        .sidebar {
+            width: 240px;
+            min-height: 100vh;
+            background: #1e4d38;
+            padding: 20px 0;
+            position: fixed;
+            top: 0;
+            left: 0;
+        }
+
+        .sidebar-logo {
+            text-align: center;
+            padding: 16px 20px 24px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .sidebar-logo h2 {
+            color: #ffffff;
+            font-size: 16px;
+            margin-top: 8px;
+        }
+
+        .sidebar-logo p {
+            color: rgba(255,255,255,0.6);
+            font-size: 11px;
+            margin-top: 4px;
+        }
+
+        .sidebar-menu {
+            padding: 20px 0;
+        }
+
+        .menu-label {
+            color: rgba(255,255,255,0.4);
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            padding: 8px 20px;
+        }
+
+        .menu-item {
+            display: block;
+            padding: 12px 20px;
+            color: rgba(255,255,255,0.75);
+            text-decoration: none;
+            font-size: 14px;
+            transition: all 0.2s;
+            border-left: 3px solid transparent;
+        }
+
+        .menu-item:hover, .menu-item.active {
+            background: rgba(255,255,255,0.08);
+            color: #ffffff;
+            border-left: 3px solid #52b788;
+        }
+
+        .menu-item span {
+            margin-right: 10px;
+        }
+
+        /* ── Main content ── */
+        .main {
+            margin-left: 240px;
+            width: calc(100% - 240px);
+            min-height: 100vh;
+        }
+
+        /* ── Top navbar ── */
+        .navbar {
+            background: #2d6a4f;
+            padding: 14px 28px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .navbar h1 {
+            color: #ffffff;
+            font-size: 18px;
+        }
+
+        .navbar-right {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .user-badge {
+            background: rgba(255,255,255,0.15);
+            color: #ffffff;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 13px;
+        }
+
+        .logout-btn {
+            background: rgba(255,255,255,0.1);
+            color: #ffffff;
+            padding: 6px 14px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-size: 13px;
+            border: 1px solid rgba(255,255,255,0.3);
+        }
+
+        .logout-btn:hover { background: rgba(255,255,255,0.2); }
+
+        /* ── Page content ── */
+        .content {
+            padding: 28px;
+        }
+
+        .page-title {
+            font-size: 20px;
+            color: #1e4d38;
+            margin-bottom: 6px;
+            font-weight: 600;
+        }
+
+        .page-subtitle {
+            font-size: 13px;
+            color: #888;
+            margin-bottom: 24px;
+        }
+
+        /* ── Summary cards ── */
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin-bottom: 28px;
+        }
+
+        .card {
+            background: #ffffff;
+            border-radius: 12px;
+            padding: 20px;
+            border-left: 4px solid #2d6a4f;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        }
+
+        .card-label {
+            font-size: 12px;
+            color: #888;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+        }
+
+        .card-value {
+            font-size: 28px;
+            font-weight: 600;
+            color: #1e4d38;
+        }
+
+        .card-sub {
+            font-size: 12px;
+            color: #aaa;
+            margin-top: 4px;
+        }
+
+        .card:nth-child(2) { border-left-color: #52b788; }
+        .card:nth-child(3) { border-left-color: #74c69d; }
+        .card:nth-child(4) { border-left-color: #95d5b2; }
+
+        /* ── Charts grid ── */
+        .charts-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 28px;
+        }
+
+        .chart-box {
+            background: #ffffff;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        }
+
+        .chart-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #1e4d38;
+            margin-bottom: 16px;
+        }
+
+        /* ── Recent table ── */
+        .table-box {
+            background: #ffffff;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            margin-bottom: 28px;
+        }
+
+        .table-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #1e4d38;
+            margin-bottom: 16px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+
+        th {
+            background: #f0f7f4;
+            color: #2d6a4f;
+            padding: 10px 14px;
+            text-align: left;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        td {
+            padding: 10px 14px;
+            border-bottom: 1px solid #f0f0f0;
+            color: #444;
+        }
+
+        tr:last-child td { border-bottom: none; }
+        tr:hover td { background: #f9fdf9; }
+
+        .badge {
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .badge-good { background: #d8f3dc; color: #1e4d38; }
+        .badge-moderate { background: #fff3cd; color: #856404; }
+        .badge-poor { background: #f8d7da; color: #842029; }
+
+        /* ── Footer ── */
+        .footer {
+            text-align: center;
+            padding: 16px;
+            font-size: 12px;
+            color: #aaa;
+            border-top: 1px solid #e8f0e8;
+        }
+    </style>
+</head>
+<body>
+
+<!-- Sidebar -->
+<div class="sidebar">
+    <div class="sidebar-logo">
+        <div style="font-size: 28px;">🏔</div>
+        <h2>Nainital Smart City</h2>
+        <p>AI & ML Analysis</p>
+    </div>
+    <div class="sidebar-menu">
+        <div class="menu-label">Main</div>
+        <a href="/dashboard" class="menu-item active"><span>📊</span> Dashboard</a>
+
+        <div class="menu-label">Data</div>
+        <a href="#" class="menu-item"><span>🌫</span> Pollution</a>
+        <a href="#" class="menu-item"><span>🚗</span> Traffic</a>
+        <a href="#" class="menu-item"><span>🧳</span> Tourism</a>
+        <a href="#" class="menu-item"><span>♻️</span> Waste</a>
+
+        <div class="menu-label">Analysis</div>
+        <a href="#" class="menu-item"><span>🤖</span> ML Predictions</a>
+        <a href="#" class="menu-item"><span>📈</span> Reports</a>
+
+        {% if session['user']['Role'] == 'Admin' %}
+        <div class="menu-label">Admin</div>
+        <a href="#" class="menu-item"><span>👥</span> Manage Users</a>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Main content -->
+<div class="main">
+
+    <!-- Navbar -->
+    <div class="navbar">
+        <h1>Dashboard</h1>
+        <div class="navbar-right">
+            <span class="user-badge">
+                👤 {{ session['user']['Name'] }} &nbsp;|&nbsp; {{ session['user']['Role'] }}
+            </span>
+            <a href="/logout" class="logout-btn">Logout</a>
+        </div>
+    </div>
+
+    <!-- Content -->
+    <div class="content">
+        <p class="page-title">Welcome back, {{ session['user']['Name'] }}!</p>
+        <p class="page-subtitle">Here is the latest overview of Nainital city data.</p>
+
+        <!-- Summary cards -->
+        <div class="cards-grid">
+            <div class="card">
+                <div class="card-label">Pollution Records</div>
+                <div class="card-value">{{ counts.pollution }}</div>
+                <div class="card-sub">Total readings</div>
+            </div>
+            <div class="card">
+                <div class="card-label">Traffic Records</div>
+                <div class="card-value">{{ counts.traffic }}</div>
+                <div class="card-sub">Total entries</div>
+            </div>
+            <div class="card">
+                <div class="card-label">Tourism Records</div>
+                <div class="card-value">{{ counts.tourism }}</div>
+                <div class="card-sub">Total entries</div>
+            </div>
+            <div class="card">
+                <div class="card-label">Waste Records</div>
+                <div class="card-value">{{ counts.waste }}</div>
+                <div class="card-sub">Total entries</div>
+            </div>
+        </div>
+
+        <!-- Charts -->
+        <div class="charts-grid">
+            <div class="chart-box">
+                <div class="chart-title">Pollution Levels (AQI)</div>
+                <div style="position:relative; height:240px;">
+                    <canvas id="pollutionChart"></canvas>
+                </div>
+            </div>
+            <div class="chart-box">
+                <div class="chart-title">Traffic Vehicle Count</div>
+                <div style="position:relative; height:240px;">
+                    <canvas id="trafficChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent pollution table -->
+        <div class="table-box">
+            <div class="table-title">Recent Pollution Data</div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Location ID</th>
+                        <th>PM2.5</th>
+                        <th>PM10</th>
+                        <th>AQI</th>
+                        <th>Status</th>
+                        <th>Date</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in pollution_data %}
+                    <tr>
+                        <td>{{ row.LocationID }}</td>
+                        <td>{{ row.PM25 }}</td>
+                        <td>{{ row.PM10 }}</td>
+                        <td>{{ row.AQI }}</td>
+                        <td>
+                            {% if row.AQI <= 100 %}
+                                <span class="badge badge-good">Good</span>
+                            {% elif row.AQI <= 200 %}
+                                <span class="badge badge-moderate">Moderate</span>
+                            {% else %}
+                                <span class="badge badge-poor">Poor</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ row.DateTime }}</td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="6" style="text-align:center; color:#aaa;">
+                            No pollution data yet
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+
+    <div class="footer">
+        Nainital — smart, clean, connected
+    </div>
+</div>
+
+<!-- Charts script -->
+<script>
+    var pollutionLabels = {{ pollution_labels | tojson }};
+    var pollutionValues = {{ pollution_values | tojson }};
+    var trafficLabels   = {{ traffic_labels | tojson }};
+    var trafficValues   = {{ traffic_values | tojson }};
+
+    new Chart(document.getElementById('pollutionChart'), {
+        type: 'line',
+        data: {
+            labels: pollutionLabels,
+            datasets: [{
+                label: 'AQI',
+                data: pollutionValues,
+                borderColor: '#2d6a4f',
+                backgroundColor: 'rgba(45,106,79,0.1)',
+                borderWidth: 2,
+                fill: true,
+                tension: 0.4
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+                y: { beginAtZero: true }
+            }
+        }
+    });
+
+    new Chart(document.getElementById('trafficChart'), {
+        type: 'bar',
+        data: {
+            labels: trafficLabels,
+            datasets: [{
+                label: 'Vehicles',
+                data: trafficValues,
+                backgroundColor: 'rgba(82,183,136,0.7)',
+                borderColor: '#52b788',
+                borderWidth: 1,
+                borderRadius: 6
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+                y: { beginAtZero: true }
+            }
+        }
+    });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reports - Nainital Smart City</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f0f4f0;
+            display: flex;
+        }
+
+        .sidebar {
+            width: 240px;
+            min-height: 100vh;
+            background: #1e4d38;
+            padding: 20px 0;
+            position: fixed;
+            top: 0; left: 0;
+        }
+
+        .sidebar-logo {
+            text-align: center;
+            padding: 16px 20px 24px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .sidebar-logo h2 {
+            color: #fff;
+            font-size: 16px;
+            margin-top: 8px;
+        }
+
+        .sidebar-logo p {
+            color: rgba(255,255,255,0.6);
+            font-size: 11px;
+            margin-top: 4px;
+        }
+
+        .sidebar-menu { padding: 20px 0; }
+
+        .menu-label {
+            color: rgba(255,255,255,0.4);
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            padding: 8px 20px;
+        }
+
+        .menu-item {
+            display: block;
+            padding: 12px 20px;
+            color: rgba(255,255,255,0.75);
+            text-decoration: none;
+            font-size: 14px;
+            transition: all 0.2s;
+            border-left: 3px solid transparent;
+        }
+
+        .menu-item:hover, .menu-item.active {
+            background: rgba(255,255,255,0.08);
+            color: #fff;
+            border-left: 3px solid #52b788;
+        }
+
+        .menu-item span { margin-right: 10px; }
+
+        .main {
+            margin-left: 240px;
+            width: calc(100% - 240px);
+            min-height: 100vh;
+        }
+
+        .navbar {
+            background: #2d6a4f;
+            padding: 14px 28px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0; z-index: 10;
+        }
+
+        .navbar h1 { color: #fff; font-size: 18px; }
+
+        .navbar-right {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .user-badge {
+            background: rgba(255,255,255,0.15);
+            color: #fff;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 13px;
+        }
+
+        .logout-btn {
+            background: rgba(255,255,255,0.1);
+            color: #fff;
+            padding: 6px 14px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-size: 13px;
+            border: 1px solid rgba(255,255,255,0.3);
+        }
+
+        .logout-btn:hover { background: rgba(255,255,255,0.2); }
+
+        .content { padding: 28px; }
+
+        .page-title {
+            font-size: 20px;
+            color: #1e4d38;
+            margin-bottom: 6px;
+            font-weight: 600;
+        }
+
+        .page-subtitle {
+            font-size: 13px;
+            color: #888;
+            margin-bottom: 24px;
+        }
+
+        /* ── Filter bar ── */
+        .filter-bar {
+            background: #fff;
+            border-radius: 12px;
+            padding: 16px 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            margin-bottom: 24px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .filter-bar label {
+            font-size: 12px;
+            color: #555;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .filter-bar input {
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 13px;
+            outline: none;
+        }
+
+        .filter-bar input:focus {
+            border-color: #2d6a4f;
+        }
+
+        .btn-filter {
+            padding: 9px 20px;
+            background: #2d6a4f;
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            font-size: 13px;
+            cursor: pointer;
+        }
+
+        .btn-filter:hover { background: #1e4d38; }
+
+        /* ── Summary cards ── */
+        .section-title {
+            font-size: 15px;
+            font-weight: 600;
+            color: #1e4d38;
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .export-btn {
+            padding: 6px 16px;
+            background: #f0f7f4;
+            color: #2d6a4f;
+            border: 1px solid #b7e4c7;
+            border-radius: 6px;
+            font-size: 12px;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .export-btn:hover { background: #d8f3dc; }
+
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 14px;
+            margin-bottom: 28px;
+        }
+
+        .stat-card {
+            background: #fff;
+            border-radius: 12px;
+            padding: 16px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            border-top: 3px solid #2d6a4f;
+        }
+
+        .stat-card:nth-child(2) { border-top-color: #52b788; }
+        .stat-card:nth-child(3) { border-top-color: #74c69d; }
+        .stat-card:nth-child(4) { border-top-color: #95d5b2; }
+
+        .stat-label {
+            font-size: 11px;
+            color: #888;
+            text-transform: uppercase;
+            margin-bottom: 6px;
+        }
+
+        .stat-value {
+            font-size: 22px;
+            font-weight: 700;
+            color: #1e4d38;
+        }
+
+        .stat-sub {
+            font-size: 11px;
+            color: #aaa;
+            margin-top: 3px;
+        }
+
+        /* ── Section box ── */
+        .section-box {
+            background: #fff;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            margin-bottom: 24px;
+        }
+
+        /* ── Summary stats row ── */
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .mini-stat {
+            background: #f9fdf9;
+            border-radius: 8px;
+            padding: 12px;
+            text-align: center;
+        }
+
+        .mini-label {
+            font-size: 11px;
+            color: #888;
+            margin-bottom: 4px;
+        }
+
+        .mini-value {
+            font-size: 18px;
+            font-weight: 700;
+            color: #2d6a4f;
+        }
+
+        /* ── Charts grid ── */
+        .charts-2col {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 24px;
+        }
+
+        .chart-box {
+            background: #fff;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        }
+
+        .chart-box h3 {
+            font-size: 14px;
+            font-weight: 600;
+            color: #1e4d38;
+            margin-bottom: 14px;
+        }
+
+        /* ── Tables ── */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+
+        th {
+            background: #f0f7f4;
+            color: #2d6a4f;
+            padding: 10px 14px;
+            text-align: left;
+            font-size: 11px;
+            text-transform: uppercase;
+        }
+
+        td {
+            padding: 9px 14px;
+            border-bottom: 1px solid #f0f0f0;
+            color: #444;
+        }
+
+        tr:last-child td { border-bottom: none; }
+        tr:hover td { background: #f9fdf9; }
+
+        .badge {
+            padding: 2px 10px;
+            border-radius: 10px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .badge-good     { background: #d8f3dc; color: #1e4d38; }
+        .badge-moderate { background: #fff3cd; color: #856404; }
+        .badge-poor     { background: #f8d7da; color: #842029; }
+
+        .footer {
+            text-align: center;
+            padding: 16px;
+            font-size: 12px;
+            color: #aaa;
+            border-top: 1px solid #e8f0e8;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+
+<!-- Sidebar -->
+<div class="sidebar">
+    <div class="sidebar-logo">
+        <div style="font-size:28px;">🏔</div>
+        <h2>Nainital Smart City</h2>
+        <p>AI & ML Analysis</p>
+    </div>
+     <div class="sidebar-menu">
+        {% if session['user']['Role'] != 'Viewer' %}
+        <div class="menu-label">Main</div>
+        <a href="/dashboard" class="menu-item"><span>📊</span> Dashboard</a>
+        {% endif %}
+        {% if session['user']['Role'] == 'Admin' or session['user']['Role'] == 'Analyst' %}
+        <div class="menu-label">Data</div>
+        <a href="/data" class="menu-item"><span>🌫</span> Data Management</a>
+
+        <div class="menu-label">Analysis</div>
+        <a href="/predictions" class="menu-item"><span>🤖</span> ML Predictions</a>
+        {% endif %}
+
+        <div class="menu-label">Reports</div>
+        <a href="/reports" class="menu-item"><span>📈</span> Reports</a>
+
+        {% if session['user']['Role'] == 'Admin' %}
+        <div class="menu-label">Admin</div>
+        <a href="/users" class="menu-item"><span>👥</span> Manage Users</a>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Main -->
+<div class="main">
+    <div class="navbar">
+        <h1>Reports</h1>
+        <div class="navbar-right">
+            <span class="user-badge">
+                👤 {{ session['user']['Name'] }}
+                &nbsp;|&nbsp; {{ session['user']['Role'] }}
+            </span>
+            <a href="/logout" class="logout-btn">Logout</a>
+        </div>
+    </div>
+
+    <div class="content">
+        <p class="page-title">City Data Reports</p>
+        <p class="page-subtitle">
+            Summary, comparison reports and CSV export
+            for all city data.
+        </p>
+
+        <!-- Date filter -->
+        <form method="GET" action="/reports">
+            <div class="filter-bar">
+                <label>From</label>
+                <input type="date" name="from_date"
+                       value="{{ from_date }}"/>
+                <label>To</label>
+                <input type="date" name="to_date"
+                       value="{{ to_date }}"/>
+                <button type="submit" class="btn-filter">
+                    Apply Filter
+                </button>
+                <a href="/reports" style="font-size:13px;
+                   color:#888; text-decoration:none;">
+                   Clear
+                </a>
+            </div>
+        </form>
+
+        <!-- Total counts -->
+        <div class="cards-grid">
+            <div class="stat-card">
+                <div class="stat-label">Pollution Records</div>
+                <div class="stat-value">{{ counts.pollution }}</div>
+                <div class="stat-sub">Total readings</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Traffic Records</div>
+                <div class="stat-value">{{ counts.traffic }}</div>
+                <div class="stat-sub">Total entries</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Tourism Records</div>
+                <div class="stat-value">{{ counts.tourism }}</div>
+                <div class="stat-sub">Total entries</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Waste Records</div>
+                <div class="stat-value">{{ counts.waste }}</div>
+                <div class="stat-sub">Total entries</div>
+            </div>
+        </div>
+
+        <!-- Comparison charts -->
+        <div class="charts-2col">
+            <div class="chart-box">
+                <h3>Average AQI by Location</h3>
+                <div style="position:relative;height:240px;">
+                    <canvas id="aqiChart"></canvas>
+                </div>
+            </div>
+            <div class="chart-box">
+                <h3>Average Vehicle Count by Location</h3>
+                <div style="position:relative;height:240px;">
+                    <canvas id="trfChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="charts-2col">
+            <div class="chart-box">
+                <h3>Average Tourist Count by Area</h3>
+                <div style="position:relative;height:240px;">
+                    <canvas id="tourChart"></canvas>
+                </div>
+            </div>
+            <div class="chart-box">
+                <h3>Waste Collected vs Recycled by Area</h3>
+                <div style="position:relative;height:240px;">
+                    <canvas id="wasteChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- ── Pollution Report ── -->
+        <div class="section-box">
+            <div class="section-title">
+                🌫 Pollution Report
+                <a href="/reports/export/pollution"
+                   class="export-btn">
+                    ⬇ Export CSV
+                </a>
+            </div>
+            <div class="stats-row">
+                <div class="mini-stat">
+                    <div class="mini-label">Avg AQI</div>
+                    <div class="mini-value">
+                        {{ pol_summary.avg_aqi }}
+                    </div>
+                </div>
+                <div class="mini-stat">
+                    <div class="mini-label">Max AQI</div>
+                    <div class="mini-value">
+                        {{ pol_summary.max_aqi }}
+                    </div>
+                </div>
+                <div class="mini-stat">
+                    <div class="mini-label">Min AQI</div>
+                    <div class="mini-value">
+                        {{ pol_summary.min_aqi }}
+                    </div>
+                </div>
+                <div class="mini-stat">
+                    <div class="mini-label">Avg PM2.5</div>
+                    <div class="mini-value">
+                        {{ pol_summary.avg_pm25 }}
+                    </div>
+                </div>
+                <div class="mini-stat">
+                    <div class="mini-label">Avg PM10</div>
+                    <div class="mini-value">
+                        {{ pol_summary.avg_pm10 }}
+                    </div>
+                </div>
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Location</th>
+                        <th>PM2.5</th>
+                        <th>PM10</th>
+                        <th>CO</th>
+                        <th>AQI</th>
+                        <th>Status</th>
+                        <th>DateTime</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in pol_table %}
+                    <tr>
+                        <td>{{ row.PollutionID }}</td>
+                        <td>{{ row.LocationID }}</td>
+                        <td>{{ row.PM25 }}</td>
+                        <td>{{ row.PM10 }}</td>
+                        <td>{{ row.CO_Level }}</td>
+                        <td>{{ row.AQI }}</td>
+                        <td>
+                            {% if row.AQI and row.AQI <= 100 %}
+                                <span class="badge badge-good">Good</span>
+                            {% elif row.AQI and row.AQI <= 200 %}
+                                <span class="badge badge-moderate">Moderate</span>
+                            {% else %}
+                                <span class="badge badge-poor">Poor</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ row.DateTime }}</td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="8"
+                            style="text-align:center;color:#aaa;">
+                            No data found
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- ── Traffic Report ── -->
+        <div class="section-box">
+            <div class="section-title">
+                🚗 Traffic Report
+                <a href="/reports/export/traffic"
+                   class="export-btn">
+                    ⬇ Export CSV
+                </a>
+            </div>
+            <div class="stats-row">
+                <div class="mini-stat">
+                    <div class="mini-label">Avg Vehicles</div>
+                    <div class="mini-value">
+                        {{ trf_summary.avg_vehicles }}
+                    </div>
+                </div>
+                <div class="mini-stat">
+                    <div class="mini-label">Max Vehicles</div>
+                    <div class="mini-value">
+                        {{ trf_summary.max_vehicles }}
+                    </div>
+                </div>
+                <div class="mini-stat">
+                    <div class="mini-label">Avg Speed</div>
+                    <div class="mini-value">
+                        {{ trf_summary.avg_speed }}
+                    </div>
+                </div>
+                <div class="mini-stat">
+                    <div class="mini-label">High Congestion</div>
+                    <div class="mini-value">
+                        {{ trf_summary.high_congestion }}
+                    </div>
+                </div>
+                <div class="mini-stat">
+                    <div class="mini-label">Total Records</div>
+                    <div class="mini-value">
+                        {{ counts.traffic }}
+                    </div>
+                </div>
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Location</th>
+                        <th>Vehicles</th>
+                        <th>Avg Speed</th>
+                        <th>Congestion</th>
+                        <th>DateTime</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in trf_table %}
+                    <tr>
+                        <td>{{ row.RouteID }}</td>
+                        <td>{{ row.Location }}</td>
+                        <td>{{ row.Vehicle_Count }}</td>
+                        <td>{{ row.Avg_Speed }}</td>
+                        <td>
+                            {% if row.Congestion_Level == 'High' %}
+                                <span class="badge badge-poor">High</span>
+                            {% elif row.Congestion_Level == 'Medium' %}
+                                <span class="badge badge-moderate">Medium</span>
+                            {% else %}
+                                <span class="badge badge-good">Low</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ row.DateTime }}</td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="6"
+                            style="text-align:center;color:#aaa;">
+                            No data found
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- ── Tourism Report ── -->
+        <div class="section-box">
+            <div class="section-title">
+                🧳 Tourism Report
+                <a href="/reports/export/tourism"
+                   class="export-btn">
+                    ⬇ Export CSV
+                </a>
+            </div>
+            <div class="stats-row">
+                <div class="mini-stat">
+                    <div class="mini-label">Avg Tourists</div>
+                    <div class="mini-value">
+                        {{ tour_summary.avg_tourists }}
+                    </div>
+                </div>
+                <div class="mini-stat">
+                    <div class="mini-label">Max Tourists</div>
+                    <div class="mini-value">
+                        {{ tour_summary.max_tourists }}
+                    </div>
+                </div>
+                <div class="mini-stat">
+                    <div class="mini-label">Avg Occupancy</div>
+                    <div class="mini-value">
+                        {{ tour_summary.avg_occupancy }}%
+                    </div>
+                </div>
+                <div class="mini-stat">
+                    <div class="mini-label">Total Records</div>
+                    <div class="mini-value">
+                        {{ counts.tourism }}
+                    </div>
+                </div>
+                <div class="mini-stat">
+                    <div class="mini-label">Areas Covered</div>
+                    <div class="mini-value">
+                        {{ tour_labels | length }}
+                    </div>
+                </div>
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Area</th>
+                        <th>Tourists</th>
+                        <th>Hotel Occupancy</th>
+                        <th>Month</th>
+                        <th>Timestamp</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in tour_table %}
+                    <tr>
+                        <td>{{ row.SpotID }}</td>
+                        <td>{{ row.Area_Name }}</td>
+                        <td>{{ row.Tourists_Count }}</td>
+                        <td>{{ row.Hotel_Occupancy }}%</td>
+                        <td>{{ row.Month }}</td>
+                        <td>{{ row.TimeStamp }}</td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="6"
+                            style="text-align:center;color:#aaa;">
+                            No data found
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- ── Waste Report ── -->
+        <div class="section-box">
+            <div class="section-title">
+                ♻️ Waste & Resource Report
+                <a href="/reports/export/waste"
+                   class="export-btn">
+                    ⬇ Export CSV
+                </a>
+            </div>
+            <div class="stats-row">
+                <div class="mini-stat">
+                    <div class="mini-label">Total Waste (kg)</div>
+                    <div class="mini-value">
+                        {{ waste_summary.total_waste }}
+                    </div>
+                </div>
+                <div class="mini-stat">
+                    <div class="mini-label">Total Recycled (kg)</div>
+                    <div class="mini-value">
+                        {{ waste_summary.total_recycled }}
+                    </div>
+                </div>
+                <div class="mini-stat">
+                    <div class="mini-label">Avg Resource Saved</div>
+                    <div class="mini-value">
+                        {{ waste_summary.avg_saved }}
+                    </div>
+                </div>
+                <div class="mini-stat">
+                    <div class="mini-label">Total Records</div>
+                    <div class="mini-value">
+                        {{ counts.waste }}
+                    </div>
+                </div>
+                <div class="mini-stat">
+                    <div class="mini-label">Areas Covered</div>
+                    <div class="mini-value">
+                        {{ waste_labels | length }}
+                    </div>
+                </div>
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Area</th>
+                        <th>Waste (kg)</th>
+                        <th>Recycled (kg)</th>
+                        <th>Resource Used</th>
+                        <th>Resource Saved</th>
+                        <th>Month</th>
+                        <th>Year</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in waste_table %}
+                    <tr>
+                        <td>{{ row.RecordID }}</td>
+                        <td>{{ row.Area_Name }}</td>
+                        <td>{{ row.Waste_Collected }}</td>
+                        <td>{{ row.Recycled_Waste }}</td>
+                        <td>{{ row.Resource_Used }}</td>
+                        <td>{{ row.Resource_Saved }}</td>
+                        <td>{{ row.Month }}</td>
+                        <td>{{ row.Year }}</td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="8"
+                            style="text-align:center;color:#aaa;">
+                            No data found
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+
+    <div class="footer">
+        Nainital — smart, clean, connected
+    </div>
+</div>
+
+<script>
+new Chart(document.getElementById('aqiChart'), {
+    type: 'bar',
+    data: {
+        labels: {{ aqi_labels | tojson }},
+        datasets: [{
+            label: 'Avg AQI',
+            data: {{ aqi_values | tojson }},
+            backgroundColor: 'rgba(45,106,79,0.7)',
+            borderRadius: 4
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: { y: { beginAtZero: true } }
+    }
+});
+
+new Chart(document.getElementById('trfChart'), {
+    type: 'bar',
+    data: {
+        labels: {{ trf_labels | tojson }},
+        datasets: [{
+            label: 'Avg Vehicles',
+            data: {{ trf_values | tojson }},
+            backgroundColor: 'rgba(82,183,136,0.7)',
+            borderRadius: 4
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: { y: { beginAtZero: true } }
+    }
+});
+
+new Chart(document.getElementById('tourChart'), {
+    type: 'bar',
+    data: {
+        labels: {{ tour_labels | tojson }},
+        datasets: [{
+            label: 'Avg Tourists',
+            data: {{ tour_values | tojson }},
+            backgroundColor: 'rgba(45,106,79,0.7)',
+            borderRadius: 4
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: { y: { beginAtZero: true } }
+    }
+});
+
+new Chart(document.getElementById('wasteChart'), {
+    type: 'bar',
+    data: {
+        labels: {{ waste_labels | tojson }},
+        datasets: [
+            {
+                label: 'Collected',
+                data: {{ waste_collected | tojson }},
+                backgroundColor: 'rgba(45,106,79,0.7)',
+                borderRadius: 4
+            },
+            {
+                label: 'Recycled',
+                data: {{ waste_recycled | tojson }},
+                backgroundColor: 'rgba(82,183,136,0.7)',
+                borderRadius: 4
+            }
+        ]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: { y: { beginAtZero: true } }
+    }
+});
+</script>
+
+</body>
+</html>

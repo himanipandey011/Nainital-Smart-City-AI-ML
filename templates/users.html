@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Users - Nainital Smart City</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f0f4f0;
+            display: flex;
+        }
+
+        .sidebar {
+            width: 240px;
+            min-height: 100vh;
+            background: #1e4d38;
+            padding: 20px 0;
+            position: fixed;
+            top: 0; left: 0;
+        }
+
+        .sidebar-logo {
+            text-align: center;
+            padding: 16px 20px 24px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .sidebar-logo h2 {
+            color: #fff;
+            font-size: 16px;
+            margin-top: 8px;
+        }
+
+        .sidebar-logo p {
+            color: rgba(255,255,255,0.6);
+            font-size: 11px;
+            margin-top: 4px;
+        }
+
+        .sidebar-menu { padding: 20px 0; }
+
+        .menu-label {
+            color: rgba(255,255,255,0.4);
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            padding: 8px 20px;
+        }
+
+        .menu-item {
+            display: block;
+            padding: 12px 20px;
+            color: rgba(255,255,255,0.75);
+            text-decoration: none;
+            font-size: 14px;
+            transition: all 0.2s;
+            border-left: 3px solid transparent;
+        }
+
+        .menu-item:hover, .menu-item.active {
+            background: rgba(255,255,255,0.08);
+            color: #fff;
+            border-left: 3px solid #52b788;
+        }
+
+        .menu-item span { margin-right: 10px; }
+
+        .main {
+            margin-left: 240px;
+            width: calc(100% - 240px);
+            min-height: 100vh;
+        }
+
+        .navbar {
+            background: #2d6a4f;
+            padding: 14px 28px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0; z-index: 10;
+        }
+
+        .navbar h1 { color: #fff; font-size: 18px; }
+
+        .navbar-right {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .user-badge {
+            background: rgba(255,255,255,0.15);
+            color: #fff;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 13px;
+        }
+
+        .logout-btn {
+            background: rgba(255,255,255,0.1);
+            color: #fff;
+            padding: 6px 14px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-size: 13px;
+            border: 1px solid rgba(255,255,255,0.3);
+        }
+
+        .logout-btn:hover { background: rgba(255,255,255,0.2); }
+
+        .content { padding: 28px; }
+
+        .page-title {
+            font-size: 20px;
+            color: #1e4d38;
+            margin-bottom: 6px;
+            font-weight: 600;
+        }
+
+        .page-subtitle {
+            font-size: 13px;
+            color: #888;
+            margin-bottom: 24px;
+        }
+
+        /* ── Alert ── */
+        .alert {
+            padding: 12px 16px;
+            border-radius: 8px;
+            font-size: 13px;
+            margin-bottom: 16px;
+        }
+
+        .alert-success {
+            background: #d8f3dc;
+            color: #1e4d38;
+            border: 1px solid #b7e4c7;
+        }
+
+        .alert-error {
+            background: #ffe0e0;
+            color: #c0392b;
+            border: 1px solid #f5c6cb;
+        }
+
+        /* ── Add user form ── */
+        .form-box {
+            background: #fff;
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            margin-bottom: 24px;
+            border-left: 4px solid #2d6a4f;
+        }
+
+        .form-box h3 {
+            font-size: 15px;
+            color: #1e4d38;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 14px;
+            align-items: end;
+        }
+
+        .form-group { display: flex; flex-direction: column; }
+
+        .form-group label {
+            font-size: 11px;
+            color: #555;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+            margin-bottom: 6px;
+        }
+
+        .form-group input,
+        .form-group select {
+            padding: 9px 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 13px;
+            outline: none;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            border-color: #2d6a4f;
+        }
+
+        .btn-add {
+            padding: 10px 24px;
+            background: #2d6a4f;
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            cursor: pointer;
+            font-weight: 600;
+            width: 100%;
+        }
+
+        .btn-add:hover { background: #1e4d38; }
+
+        /* ── Users table ── */
+        .table-box {
+            background: #fff;
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        }
+
+        .table-box h3 {
+            font-size: 15px;
+            color: #1e4d38;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+
+        th {
+            background: #f0f7f4;
+            color: #2d6a4f;
+            padding: 10px 14px;
+            text-align: left;
+            font-size: 11px;
+            text-transform: uppercase;
+        }
+
+        td {
+            padding: 12px 14px;
+            border-bottom: 1px solid #f0f0f0;
+            color: #444;
+            vertical-align: middle;
+        }
+
+        tr:last-child td { border-bottom: none; }
+        tr:hover td { background: #f9fdf9; }
+
+        /* ── Role badge ── */
+        .role-badge {
+            padding: 3px 12px;
+            border-radius: 10px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .role-admin   {
+            background: #d8f3dc;
+            color: #1e4d38;
+        }
+
+        .role-analyst {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .role-viewer  {
+            background: #e2e3e5;
+            color: #444;
+        }
+
+        /* ── Action buttons ── */
+        .action-btns {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .btn-edit {
+            padding: 5px 12px;
+            background: #f0f7f4;
+            color: #2d6a4f;
+            border: 1px solid #b7e4c7;
+            border-radius: 6px;
+            font-size: 12px;
+            cursor: pointer;
+        }
+
+        .btn-edit:hover { background: #d8f3dc; }
+
+        .btn-reset-pw {
+            padding: 5px 12px;
+            background: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffc107;
+            border-radius: 6px;
+            font-size: 12px;
+            cursor: pointer;
+        }
+
+        .btn-reset-pw:hover { background: #ffe69c; }
+
+        .btn-delete {
+            padding: 5px 12px;
+            background: #ffe0e0;
+            color: #c0392b;
+            border: 1px solid #f5c6cb;
+            border-radius: 6px;
+            font-size: 12px;
+            cursor: pointer;
+        }
+
+        .btn-delete:hover { background: #f8d7da; }
+
+        .btn-you {
+            padding: 5px 12px;
+            background: #f0f0f0;
+            color: #aaa;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 12px;
+            cursor: not-allowed;
+        }
+
+        /* ── Modal overlay ── */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 100;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-overlay.show {
+            display: flex;
+        }
+
+        .modal {
+            background: #fff;
+            border-radius: 12px;
+            padding: 28px;
+            width: 400px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.15);
+        }
+
+        .modal h3 {
+            font-size: 16px;
+            color: #1e4d38;
+            margin-bottom: 20px;
+        }
+
+        .modal .form-group {
+            margin-bottom: 14px;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .btn-confirm {
+            flex: 1;
+            padding: 10px;
+            background: #2d6a4f;
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .btn-confirm:hover { background: #1e4d38; }
+
+        .btn-confirm-red {
+            flex: 1;
+            padding: 10px;
+            background: #c0392b;
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .btn-confirm-red:hover { background: #a93226; }
+
+        .btn-cancel {
+            flex: 1;
+            padding: 10px;
+            background: #f5f5f5;
+            color: #555;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .btn-cancel:hover { background: #eee; }
+
+        .footer {
+            text-align: center;
+            padding: 16px;
+            font-size: 12px;
+            color: #aaa;
+            border-top: 1px solid #e8f0e8;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+
+<!-- Sidebar -->
+<div class="sidebar">
+    <div class="sidebar-logo">
+        <div style="font-size:28px;">🏔</div>
+        <h2>Nainital Smart City</h2>
+        <p>AI & ML Analysis</p>
+    </div>
+     <div class="sidebar-menu">
+        <div class="menu-label">Main</div>
+        <a href="/dashboard" class="menu-item"><span>📊</span> Dashboard</a>
+
+        {% if session['user']['Role'] == 'Admin' or session['user']['Role'] == 'Analyst' %}
+        <div class="menu-label">Data</div>
+        <a href="/data" class="menu-item"><span>🌫</span> Data Management</a>
+
+        <div class="menu-label">Analysis</div>
+        <a href="/predictions" class="menu-item"><span>🤖</span> ML Predictions</a>
+        {% endif %}
+
+        <div class="menu-label">Reports</div>
+        <a href="/reports" class="menu-item"><span>📈</span> Reports</a>
+
+        {% if session['user']['Role'] == 'Admin' %}
+        <div class="menu-label">Admin</div>
+        <a href="/users" class="menu-item"><span>👥</span> Manage Users</a>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Main -->
+<div class="main">
+    <div class="navbar">
+        <h1>Manage Users</h1>
+        <div class="navbar-right">
+            <span class="user-badge">
+                👤 {{ session['user']['Name'] }}
+                &nbsp;|&nbsp; {{ session['user']['Role'] }}
+            </span>
+            <a href="/logout" class="logout-btn">Logout</a>
+        </div>
+    </div>
+
+    <div class="content">
+        <p class="page-title">User Management</p>
+        <p class="page-subtitle">
+            Add, edit, reset password and delete system users.
+            Only Admin can access this page.
+        </p>
+
+        {% if message %}
+        <div class="alert alert-success">✅ {{ message }}</div>
+        {% endif %}
+        {% if error %}
+        <div class="alert alert-error">❌ {{ error }}</div>
+        {% endif %}
+
+        <!-- Add user form -->
+        <div class="form-box">
+            <h3>Add New User</h3>
+            <form method="POST" action="/users/add">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Full Name</label>
+                        <input type="text" name="name"
+                               placeholder="e.g. Rahul Sharma"
+                               required/>
+                    </div>
+                    <div class="form-group">
+                        <label>Username</label>
+                        <input type="text" name="username"
+                               placeholder="e.g. rahul123"
+                               required/>
+                    </div>
+                    <div class="form-group">
+                        <label>Password</label>
+                        <input type="password" name="password"
+                               placeholder="Min 6 characters"
+                               required/>
+                    </div>
+                    <div class="form-group">
+                        <label>Role</label>
+                        <select name="role">
+                            <option value="Admin">Admin</option>
+                            <option value="Analyst">Analyst</option>
+                            <option value="Viewer" selected>Viewer</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>&nbsp;</label>
+                        <button type="submit" class="btn-add">
+                            Add User
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <!-- Users table -->
+        <div class="table-box">
+            <h3>All Users ({{ users | length }})</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Username</th>
+                        <th>Role</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for user in users %}
+                    <tr>
+                        <td>{{ user.UserID }}</td>
+                        <td>{{ user.Name }}</td>
+                        <td>{{ user.Username }}</td>
+                        <td>
+                            {% if user.Role == 'Admin' %}
+                                <span class="role-badge role-admin">
+                                    Admin
+                                </span>
+                            {% elif user.Role == 'Analyst' %}
+                                <span class="role-badge role-analyst">
+                                    Analyst
+                                </span>
+                            {% else %}
+                                <span class="role-badge role-viewer">
+                                    Viewer
+                                </span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if user.UserID == session['user']['UserID'] %}
+                                <span class="btn-you">You</span>
+                            {% else %}
+                            <div class="action-btns">
+                                <!-- Edit button -->
+                                <button class="btn-edit"
+                                    onclick="openEditModal(
+                                        {{ user.UserID }},
+                                        '{{ user.Name }}',
+                                        '{{ user.Role }}'
+                                    )">
+                                    Edit
+                                </button>
+                                <!-- Reset password button -->
+                                <button class="btn-reset-pw"
+                                    onclick="openResetModal(
+                                        {{ user.UserID }},
+                                        '{{ user.Name }}'
+                                    )">
+                                    Reset PW
+                                </button>
+                                <!-- Delete button -->
+                                <button class="btn-delete"
+                                    onclick="openDeleteModal(
+                                        {{ user.UserID }},
+                                        '{{ user.Name }}'
+                                    )">
+                                    Delete
+                                </button>
+                            </div>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+
+    <div class="footer">
+        Nainital — smart, clean, connected
+    </div>
+</div>
+
+<!-- Edit Modal -->
+<div class="modal-overlay" id="editModal">
+    <div class="modal">
+        <h3>Edit User</h3>
+        <form method="POST" id="editForm">
+            <div class="form-group">
+                <label>Full Name</label>
+                <input type="text" name="name"
+                       id="editName" required/>
+            </div>
+            <div class="form-group">
+                <label>Role</label>
+                <select name="role" id="editRole">
+                    <option value="Admin">Admin</option>
+                    <option value="Analyst">Analyst</option>
+                    <option value="Viewer">Viewer</option>
+                </select>
+            </div>
+            <div class="modal-actions">
+                <button type="submit" class="btn-confirm">
+                    Save Changes
+                </button>
+                <button type="button" class="btn-cancel"
+                        onclick="closeModal('editModal')">
+                    Cancel
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Reset Password Modal -->
+<div class="modal-overlay" id="resetModal">
+    <div class="modal">
+        <h3 id="resetTitle">Reset Password</h3>
+        <form method="POST" id="resetForm">
+            <div class="form-group">
+                <label>New Password</label>
+                <input type="password" name="new_password"
+                       placeholder="Min 6 characters" required/>
+            </div>
+            <div class="form-group">
+                <label>Confirm Password</label>
+                <input type="password" id="confirmPw"
+                       placeholder="Repeat password"/>
+            </div>
+            <div class="modal-actions">
+                <button type="submit" class="btn-confirm"
+                        onclick="return checkPasswords()">
+                    Reset Password
+                </button>
+                <button type="button" class="btn-cancel"
+                        onclick="closeModal('resetModal')">
+                    Cancel
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Delete Modal -->
+<div class="modal-overlay" id="deleteModal">
+    <div class="modal">
+        <h3 id="deleteTitle">Delete User</h3>
+        <p style="color:#888;font-size:13px;margin-bottom:20px;">
+            Are you sure you want to delete this user?
+            This action cannot be undone.
+        </p>
+        <form method="POST" id="deleteForm">
+            <div class="modal-actions">
+                <button type="submit" class="btn-confirm-red">
+                    Yes, Delete
+                </button>
+                <button type="button" class="btn-cancel"
+                        onclick="closeModal('deleteModal')">
+                    Cancel
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+// Auto hide alerts
+setTimeout(function() {
+    document.querySelectorAll('.alert').forEach(function(a) {
+        a.style.transition = 'opacity 1s';
+        a.style.opacity = '0';
+        setTimeout(function() { a.style.display = 'none'; }, 1000);
+    });
+}, 3000);
+
+// Open edit modal
+function openEditModal(userId, name, role) {
+    document.getElementById('editForm').action =
+        '/users/edit/' + userId;
+    document.getElementById('editName').value  = name;
+    document.getElementById('editRole').value  = role;
+    document.getElementById('editModal').classList.add('show');
+}
+
+// Open reset password modal
+function openResetModal(userId, name) {
+    document.getElementById('resetForm').action =
+        '/users/reset/' + userId;
+    document.getElementById('resetTitle').textContent =
+        'Reset Password — ' + name;
+    document.getElementById('resetModal').classList.add('show');
+}
+
+// Open delete modal
+function openDeleteModal(userId, name) {
+    document.getElementById('deleteForm').action =
+        '/users/delete/' + userId;
+    document.getElementById('deleteTitle').textContent =
+        'Delete User — ' + name + '?';
+    document.getElementById('deleteModal').classList.add('show');
+}
+
+// Close any modal
+function closeModal(id) {
+    document.getElementById(id).classList.remove('show');
+}
+
+// Check passwords match
+function checkPasswords() {
+    var pw1 = document.querySelector(
+        '#resetForm input[name="new_password"]'
+    ).value;
+    var pw2 = document.getElementById('confirmPw').value;
+    if (pw1 !== pw2) {
+        alert('Passwords do not match!');
+        return false;
+    }
+    if (pw1.length < 6) {
+        alert('Password must be at least 6 characters!');
+        return false;
+    }
+    return true;
+}
+
+// Close modal on overlay click
+document.querySelectorAll('.modal-overlay').forEach(function(overlay) {
+    overlay.addEventListener('click', function(e) {
+        if (e.target === overlay) {
+            overlay.classList.remove('show');
+        }
+    });
+});
+</script>
+
+</body>
+</html>

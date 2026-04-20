@@ -1,0 +1,1288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Management - Nainital Smart City</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f0f4f0;
+            display: flex;
+        }
+
+        /* ── Sidebar same as dashboard ── */
+        .sidebar {
+            width: 240px;
+            min-height: 100vh;
+            background: #1e4d38;
+            padding: 20px 0;
+            position: fixed;
+            top: 0;
+            left: 0;
+        }
+
+        .sidebar-logo {
+            text-align: center;
+            padding: 16px 20px 24px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .sidebar-logo h2 {
+            color: #ffffff;
+            font-size: 16px;
+            margin-top: 8px;
+        }
+
+        .sidebar-logo p {
+            color: rgba(255,255,255,0.6);
+            font-size: 11px;
+            margin-top: 4px;
+        }
+
+        .sidebar-menu { padding: 20px 0; }
+
+        .menu-label {
+            color: rgba(255,255,255,0.4);
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            padding: 8px 20px;
+        }
+
+        .menu-item {
+            display: block;
+            padding: 12px 20px;
+            color: rgba(255,255,255,0.75);
+            text-decoration: none;
+            font-size: 14px;
+            transition: all 0.2s;
+            border-left: 3px solid transparent;
+        }
+
+        .menu-item:hover, .menu-item.active {
+            background: rgba(255,255,255,0.08);
+            color: #ffffff;
+            border-left: 3px solid #52b788;
+        }
+
+        .menu-item span { margin-right: 10px; }
+
+        /* ── Main ── */
+        .main {
+            margin-left: 240px;
+            width: calc(100% - 240px);
+            min-height: 100vh;
+        }
+
+        .navbar {
+            background: #2d6a4f;
+            padding: 14px 28px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .navbar h1 { color: #ffffff; font-size: 18px; }
+
+        .navbar-right {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .user-badge {
+            background: rgba(255,255,255,0.15);
+            color: #ffffff;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 13px;
+        }
+
+        .logout-btn {
+            background: rgba(255,255,255,0.1);
+            color: #ffffff;
+            padding: 6px 14px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-size: 13px;
+            border: 1px solid rgba(255,255,255,0.3);
+        }
+
+        .logout-btn:hover { background: rgba(255,255,255,0.2); }
+
+        .content { padding: 28px; }
+
+        .page-title {
+            font-size: 20px;
+            color: #1e4d38;
+            margin-bottom: 6px;
+            font-weight: 600;
+        }
+
+        .page-subtitle {
+            font-size: 13px;
+            color: #888;
+            margin-bottom: 24px;
+        }
+
+        /* ── Tabs ── */
+        .tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 24px;
+            border-bottom: 2px solid #e0ede6;
+            padding-bottom: 0;
+        }
+
+        .tab-btn {
+            padding: 10px 20px;
+            border: none;
+            background: transparent;
+            color: #888;
+            font-size: 14px;
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            margin-bottom: -2px;
+            transition: all 0.2s;
+        }
+
+        .tab-btn.active {
+            color: #2d6a4f;
+            border-bottom: 2px solid #2d6a4f;
+            font-weight: 600;
+        }
+
+        .tab-btn:hover { color: #2d6a4f; }
+
+        /* ── Tab content ── */
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+
+        /* ── Form box ── */
+        .form-box {
+            background: #ffffff;
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            margin-bottom: 24px;
+        }
+
+        .form-box h3 {
+            font-size: 15px;
+            color: #1e4d38;
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+        }
+
+        .form-group { display: flex; flex-direction: column; }
+
+        .form-group label {
+            font-size: 12px;
+            color: #555;
+            margin-bottom: 6px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+
+        .form-group input,
+        .form-group select {
+            padding: 10px 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+            outline: none;
+            transition: border 0.2s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            border-color: #2d6a4f;
+        }
+
+        .form-actions {
+            margin-top: 20px;
+            display: flex;
+            gap: 12px;
+        }
+
+        .btn-submit {
+            padding: 10px 28px;
+            background: #2d6a4f;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .btn-submit:hover { background: #1e4d38; }
+
+        .btn-reset {
+            padding: 10px 20px;
+            background: transparent;
+            color: #888;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .btn-reset:hover { background: #f5f5f5; }
+
+        /* ── Success / error alert ── */
+        .alert {
+            padding: 12px 16px;
+            border-radius: 8px;
+            font-size: 13px;
+            margin-bottom: 16px;
+        }
+
+        .alert-success {
+            background: #d8f3dc;
+            color: #1e4d38;
+            border: 1px solid #b7e4c7;
+        }
+
+        .alert-error {
+            background: #ffe0e0;
+            color: #c0392b;
+            border: 1px solid #f5c6cb;
+        }
+
+        /* ── Data table ── */
+        .table-box {
+            background: #ffffff;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        }
+
+        .table-box h3 {
+            font-size: 15px;
+            color: #1e4d38;
+            margin-bottom: 16px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+
+        th {
+            background: #f0f7f4;
+            color: #2d6a4f;
+            padding: 10px 14px;
+            text-align: left;
+            font-size: 12px;
+            text-transform: uppercase;
+        }
+
+        td {
+            padding: 10px 14px;
+            border-bottom: 1px solid #f0f0f0;
+            color: #444;
+        }
+
+        tr:last-child td { border-bottom: none; }
+        tr:hover td { background: #f9fdf9; }
+
+        .footer {
+            text-align: center;
+            padding: 16px;
+            font-size: 12px;
+            color: #aaa;
+            border-top: 1px solid #e8f0e8;
+            margin-top: 20px;
+        }
+        /* ── File upload area ── */
+        .upload-box {
+            background: #ffffff;
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            margin-bottom: 24px;
+        }
+
+        .upload-box h3 {
+            font-size: 15px;
+            color: #1e4d38;
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .upload-area {
+            border: 2px dashed #b7e4c7;
+            border-radius: 10px;
+            padding: 30px;
+            text-align: center;
+            background: #f9fdf9;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .upload-area:hover {
+            border-color: #2d6a4f;
+            background: #f0f7f4;
+        }
+
+        .upload-area p {
+            color: #888;
+            font-size: 13px;
+            margin-top: 8px;
+        }
+
+        .upload-area input[type="file"] {
+            display: none;
+        }
+
+        .upload-icon {
+            font-size: 36px;
+            margin-bottom: 8px;
+        }
+
+        .upload-label {
+            display: inline-block;
+            padding: 8px 20px;
+            background: #2d6a4f;
+            color: white;
+            border-radius: 6px;
+            font-size: 13px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        .upload-label:hover { background: #1e4d38; }
+
+        .file-name {
+            font-size: 13px;
+            color: #2d6a4f;
+            margin-top: 8px;
+            font-weight: 600;
+        }
+
+        .col-info {
+            background: #f0f7f4;
+            border-radius: 8px;
+            padding: 12px 16px;
+            font-size: 12px;
+            color: #555;
+            margin-top: 12px;
+            line-height: 1.8;
+        }
+
+        .col-info strong {
+            color: #1e4d38;
+        }
+
+        /* ── Chart after upload ── */
+        .chart-result {
+            background: #ffffff;
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            margin-bottom: 24px;
+            display: none;
+        }
+
+        .chart-result.show { display: block; }
+
+        .chart-result h3 {
+            font-size: 15px;
+            color: #1e4d38;
+            margin-bottom: 16px;
+        }
+
+        .charts-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .chart-item {
+            background: #f9fdf9;
+            border-radius: 10px;
+            padding: 16px;
+        }
+
+        .chart-item p {
+            font-size: 13px;
+            font-weight: 600;
+            color: #2d6a4f;
+            margin-bottom: 12px;
+        }
+    </style>
+</head>
+<body>
+
+<!-- Sidebar -->
+<div class="sidebar">
+    <div class="sidebar-logo">
+        <div style="font-size:28px;">🏔</div>
+        <h2>Nainital Smart City</h2>
+        <p>AI & ML Analysis</p>
+    </div>
+     <div class="sidebar-menu">
+        <div class="menu-label">Main</div>
+        <a href="/dashboard" class="menu-item"><span>📊</span> Dashboard</a>
+
+        {% if session['user']['Role'] == 'Admin' or session['user']['Role'] == 'Analyst' %}
+        <div class="menu-label">Data</div>
+        <a href="/data" class="menu-item"><span>🌫</span> Data Management</a>
+
+        <div class="menu-label">Analysis</div>
+        <a href="/predictions" class="menu-item"><span>🤖</span> ML Predictions</a>
+        {% endif %}
+
+        <div class="menu-label">Reports</div>
+        <a href="/reports" class="menu-item"><span>📈</span> Reports</a>
+
+        {% if session['user']['Role'] == 'Admin' %}
+        <div class="menu-label">Admin</div>
+        <a href="/users" class="menu-item"><span>👥</span> Manage Users</a>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Main -->
+<div class="main">
+    <div class="navbar">
+        <h1>Data Management</h1>
+        <div class="navbar-right">
+            <span class="user-badge">
+                👤 {{ session['user']['Name'] }} &nbsp;|&nbsp; {{ session['user']['Role'] }}
+            </span>
+            <a href="/logout" class="logout-btn">Logout</a>
+        </div>
+    </div>
+
+    <div class="content">
+        <p class="page-title">Manage City Data</p>
+        <p class="page-subtitle">Add pollution, traffic, tourism and waste data records.</p>
+
+        {% if message %}
+            <div class="alert alert-success">✅ {{ message }}</div>
+        {% endif %}
+        {% if error %}
+            <div class="alert alert-error">❌ {{ error }}</div>
+        {% endif %}
+
+        <!-- Tabs -->
+        <div class="tabs">
+            <button class="tab-btn active" onclick="showTab('pollution')">🌫 Pollution</button>
+            <button class="tab-btn" onclick="showTab('traffic')">🚗 Traffic</button>
+            <button class="tab-btn" onclick="showTab('tourism')">🧳 Tourism</button>
+            <button class="tab-btn" onclick="showTab('waste')">♻️ Waste</button>
+        </div>
+
+        <!-- Pollution Tab -->
+        <div class="tab-content active" id="tab-pollution">
+            <!-- CSV Upload - Pollution -->
+            <div class="upload-box">
+                <h3>Upload CSV / TXT File</h3>
+                <form method="POST" action="/data/upload/pollution"
+                    enctype="multipart/form-data">
+                    <div class="upload-area" onclick="document.getElementById('pol-file').click()">
+                        <div class="upload-icon">📂</div>
+                        <p>Click to select your CSV or TXT file</p>
+                        <label class="upload-label">Browse File</label>
+                        <input type="file" id="pol-file" name="file"
+                            accept=".csv,.txt"
+                            onchange="showFileName(this,'pol-fname')"/>
+                        <p class="file-name" id="pol-fname"></p>
+                    </div>
+                    <div class="col-info">
+                        <strong>Required columns in your file:</strong><br>
+                        LocationID, PM25, PM10, CO_Level, NO2_Level, SO2_Level, AQI, DateTime<br>
+                        <strong>Example:</strong>
+                        101, 45.2, 80.5, 0.8, 35.6, 12.3, 102, 2024-01-15 08:30:00
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn-submit">Upload & Plot</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Chart result after upload -->
+            <div class="chart-result {% if show_pol_chart %}show{% endif %}"
+                id="pol-chart-box">
+                <h3>Uploaded Pollution Data — Charts</h3>
+                <div class="charts-row">
+                    <div class="chart-item">
+                        <p>AQI Levels</p>
+                        <div style="position:relative;height:220px;">
+                            <canvas id="uploadPolAqi"></canvas>
+                        </div>
+                    </div>
+                    <div class="chart-item">
+                        <p>PM2.5 vs PM10</p>
+                        <div style="position:relative;height:220px;">
+                            <canvas id="uploadPolPm"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% if session['user']['Role'] != 'Viewer' %}
+            <div class="form-box">
+                <h3>Add Pollution Record</h3>
+                <form method="POST" action="/data/pollution">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Location ID</label>
+                            <input type="number" name="location_id" placeholder="e.g. 101" required/>
+                        </div>
+                        <div class="form-group">
+                            <label>PM2.5</label>
+                            <input type="number" step="0.1" name="pm25" placeholder="e.g. 45.2"/>
+                        </div>
+                        <div class="form-group">
+                            <label>PM10</label>
+                            <input type="number" step="0.1" name="pm10" placeholder="e.g. 80.5"/>
+                        </div>
+                        <div class="form-group">
+                            <label>CO Level</label>
+                            <input type="number" step="0.01" name="co_level" placeholder="e.g. 0.8"/>
+                        </div>
+                        <div class="form-group">
+                            <label>NO2 Level</label>
+                            <input type="number" step="0.1" name="no2_level" placeholder="e.g. 35.6"/>
+                        </div>
+                        <div class="form-group">
+                            <label>SO2 Level</label>
+                            <input type="number" step="0.1" name="so2_level" placeholder="e.g. 12.3"/>
+                        </div>
+                        <div class="form-group">
+                            <label>AQI</label>
+                            <input type="number" step="0.1" name="aqi" placeholder="e.g. 102"/>
+                        </div>
+                        <div class="form-group">
+                            <label>Date & Time</label>
+                            <input type="datetime-local" name="datetime" required/>
+                        </div>
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn-submit">Add Record</button>
+                        <button type="reset" class="btn-reset">Clear</button>
+                    </div>
+                </form>
+            </div>
+            {% endif %}
+
+            <div class="table-box">
+                <h3>Recent Pollution Records</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Location</th>
+                            <th>PM2.5</th>
+                            <th>PM10</th>
+                            <th>AQI</th>
+                            <th>DateTime</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in pollution_data %}
+                        <tr>
+                            <td>{{ row.PollutionID }}</td>
+                            <td>{{ row.LocationID }}</td>
+                            <td>{{ row.PM25 }}</td>
+                            <td>{{ row.PM10 }}</td>
+                            <td>{{ row.AQI }}</td>
+                            <td>{{ row.DateTime }}</td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="6" style="text-align:center;color:#aaa;">
+                                No records yet
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Traffic Tab -->
+        <div class="tab-content" id="tab-traffic">
+            <!-- CSV Upload - Traffic -->
+            <div class="upload-box">
+                <h3>Upload CSV / TXT File</h3>
+                <form method="POST" action="/data/upload/traffic"
+                    enctype="multipart/form-data">
+                    <div class="upload-area" onclick="document.getElementById('trf-file').click()">
+                        <div class="upload-icon">📂</div>
+                        <p>Click to select your CSV or TXT file</p>
+                        <label class="upload-label">Browse File</label>
+                        <input type="file" id="trf-file" name="file"
+                            accept=".csv,.txt"
+                            onchange="showFileName(this,'trf-fname')"/>
+                        <p class="file-name" id="trf-fname"></p>
+                    </div>
+                    <div class="col-info">
+                        <strong>Required columns in your file:</strong><br>
+                        Location, Vehicle_Count, Avg_Speed, Congestion_Level, DateTime<br>
+                        <strong>Example:</strong>
+                        Mall Road, 350, 25.5, High, 2024-01-15 08:30:00
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn-submit">Upload & Plot</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Chart result after upload -->
+            <div class="chart-result {% if show_trf_chart %}show{% endif %}"
+                id="trf-chart-box">
+                <h3>Uploaded Traffic Data — Charts</h3>
+                <div class="charts-row">
+                    <div class="chart-item">
+                        <p>Vehicle Count by Location</p>
+                        <div style="position:relative;height:220px;">
+                            <canvas id="uploadTrfVeh"></canvas>
+                        </div>
+                    </div>
+                    <div class="chart-item">
+                        <p>Average Speed by Location</p>
+                        <div style="position:relative;height:220px;">
+                            <canvas id="uploadTrfSpd"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% if session['user']['Role'] != 'Viewer' %}
+            <div class="form-box">
+                <h3>Add Traffic Record</h3>
+                <form method="POST" action="/data/traffic">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Location / Road</label>
+                            <input type="text" name="location"
+                                   placeholder="e.g. Mall Road" required/>
+                        </div>
+                        <div class="form-group">
+                            <label>Vehicle Count</label>
+                            <input type="number" name="vehicle_count"
+                                   placeholder="e.g. 350" required/>
+                        </div>
+                        <div class="form-group">
+                            <label>Avg Speed (km/h)</label>
+                            <input type="number" step="0.1" name="avg_speed"
+                                   placeholder="e.g. 25.5"/>
+                        </div>
+                        <div class="form-group">
+                            <label>Congestion Level</label>
+                            <select name="congestion_level">
+                                <option value="Low">Low</option>
+                                <option value="Medium">Medium</option>
+                                <option value="High">High</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Date & Time</label>
+                            <input type="datetime-local" name="datetime" required/>
+                        </div>
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn-submit">Add Record</button>
+                        <button type="reset" class="btn-reset">Clear</button>
+                    </div>
+                </form>
+            </div>
+            {% endif %}
+
+            <div class="table-box">
+                <h3>Recent Traffic Records</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Location</th>
+                            <th>Vehicles</th>
+                            <th>Avg Speed</th>
+                            <th>Congestion</th>
+                            <th>DateTime</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in traffic_data %}
+                        <tr>
+                            <td>{{ row.RouteID }}</td>
+                            <td>{{ row.Location }}</td>
+                            <td>{{ row.Vehicle_Count }}</td>
+                            <td>{{ row.Avg_Speed }}</td>
+                            <td>{{ row.Congestion_Level }}</td>
+                            <td>{{ row.DateTime }}</td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="6" style="text-align:center;color:#aaa;">
+                                No records yet
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Tourism Tab -->
+        <div class="tab-content" id="tab-tourism">
+            <!-- CSV Upload - Tourism -->
+            <div class="upload-box">
+                <h3>Upload CSV / TXT File</h3>
+                <form method="POST" action="/data/upload/tourism"
+                    enctype="multipart/form-data">
+                    <div class="upload-area" onclick="document.getElementById('tour-file').click()">
+                        <div class="upload-icon">📂</div>
+                        <p>Click to select your CSV or TXT file</p>
+                        <label class="upload-label">Browse File</label>
+                        <input type="file" id="tour-file" name="file"
+                            accept=".csv,.txt"
+                            onchange="showFileName(this,'tour-fname')"/>
+                        <p class="file-name" id="tour-fname"></p>
+                    </div>
+                    <div class="col-info">
+                        <strong>Required columns in your file:</strong><br>
+                        Area_Name, Tourists_Count, Hotel_Occupancy, Month, TimeStamp<br>
+                        <strong>Example:</strong>
+                        Naini Lake, 1200, 85.5, January, 2024-01-15 08:30:00
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn-submit">Upload & Plot</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Chart result after upload -->
+            <div class="chart-result {% if show_tour_chart %}show{% endif %}"
+                id="tour-chart-box">
+                <h3>Uploaded Tourism Data — Charts</h3>
+                <div class="charts-row">
+                    <div class="chart-item">
+                        <p>Tourists Count by Area</p>
+                        <div style="position:relative;height:220px;">
+                            <canvas id="uploadTourCount"></canvas>
+                        </div>
+                    </div>
+                    <div class="chart-item">
+                        <p>Hotel Occupancy (%)</p>
+                        <div style="position:relative;height:220px;">
+                            <canvas id="uploadTourHotel"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% if session['user']['Role'] != 'Viewer' %}
+            <div class="form-box">
+                <h3>Add Tourism Record</h3>
+                <form method="POST" action="/data/tourism">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Area Name</label>
+                            <input type="text" name="area_name"
+                                   placeholder="e.g. Naini Lake" required/>
+                        </div>
+                        <div class="form-group">
+                            <label>Tourists Count</label>
+                            <input type="number" name="tourists_count"
+                                   placeholder="e.g. 1200" required/>
+                        </div>
+                        <div class="form-group">
+                            <label>Hotel Occupancy (%)</label>
+                            <input type="number" step="0.1" name="hotel_occupancy"
+                                   placeholder="e.g. 85.5"/>
+                        </div>
+                        <div class="form-group">
+                            <label>Month</label>
+                            <select name="month">
+                                <option>January</option>
+                                <option>February</option>
+                                <option>March</option>
+                                <option>April</option>
+                                <option>May</option>
+                                <option>June</option>
+                                <option>July</option>
+                                <option>August</option>
+                                <option>September</option>
+                                <option>October</option>
+                                <option>November</option>
+                                <option>December</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Date & Time</label>
+                            <input type="datetime-local" name="datetime" required/>
+                        </div>
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn-submit">Add Record</button>
+                        <button type="reset" class="btn-reset">Clear</button>
+                    </div>
+                </form>
+            </div>
+            {% endif %}
+
+            <div class="table-box">
+                <h3>Recent Tourism Records</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Area</th>
+                            <th>Tourists</th>
+                            <th>Hotel Occupancy</th>
+                            <th>Month</th>
+                            <th>DateTime</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in tourism_data %}
+                        <tr>
+                            <td>{{ row.SpotID }}</td>
+                            <td>{{ row.Area_Name }}</td>
+                            <td>{{ row.Tourists_Count }}</td>
+                            <td>{{ row.Hotel_Occupancy }}%</td>
+                            <td>{{ row.Month }}</td>
+                            <td>{{ row.TimeStamp }}</td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="6" style="text-align:center;color:#aaa;">
+                                No records yet
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Waste Tab -->
+        <div class="tab-content" id="tab-waste">
+            <!-- CSV Upload - Waste -->
+            <div class="upload-box">
+                <h3>Upload CSV / TXT File</h3>
+                <form method="POST" action="/data/upload/waste"
+                    enctype="multipart/form-data">
+                    <div class="upload-area" onclick="document.getElementById('wst-file').click()">
+                        <div class="upload-icon">📂</div>
+                        <p>Click to select your CSV or TXT file</p>
+                        <label class="upload-label">Browse File</label>
+                        <input type="file" id="wst-file" name="file"
+                            accept=".csv,.txt"
+                            onchange="showFileName(this,'wst-fname')"/>
+                        <p class="file-name" id="wst-fname"></p>
+                    </div>
+                    <div class="col-info">
+                        <strong>Required columns in your file:</strong><br>
+                        Area_Name, Waste_Collected, Recycled_Waste,
+                        Resource_Used, Resource_Saved, Month, Year, TimeStamp<br>
+                        <strong>Example:</strong>
+                        Mallital, 500, 120, 80, 40, January, 2024, 2024-01-15 08:30:00
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn-submit">Upload & Plot</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Chart result after upload -->
+            <div class="chart-result {% if show_wst_chart %}show{% endif %}"
+                id="wst-chart-box">
+                <h3>Uploaded Waste Data — Charts</h3>
+                <div class="charts-row">
+                    <div class="chart-item">
+                        <p>Waste Collected vs Recycled</p>
+                        <div style="position:relative;height:220px;">
+                            <canvas id="uploadWstBar"></canvas>
+                        </div>
+                    </div>
+                    <div class="chart-item">
+                        <p>Resource Used vs Saved</p>
+                        <div style="position:relative;height:220px;">
+                            <canvas id="uploadWstRes"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% if session['user']['Role'] != 'Viewer' %}
+            <div class="form-box">
+                <h3>Add Waste & Resource Record</h3>
+                <form method="POST" action="/data/waste">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Area Name</label>
+                            <input type="text" name="area_name"
+                                   placeholder="e.g. Mallital" required/>
+                        </div>
+                        <div class="form-group">
+                            <label>Waste Collected (kg)</label>
+                            <input type="number" step="0.1" name="waste_collected"
+                                   placeholder="e.g. 500"/>
+                        </div>
+                        <div class="form-group">
+                            <label>Recycled Waste (kg)</label>
+                            <input type="number" step="0.1" name="recycled_waste"
+                                   placeholder="e.g. 120"/>
+                        </div>
+                        <div class="form-group">
+                            <label>Resource Used</label>
+                            <input type="number" step="0.1" name="resource_used"
+                                   placeholder="e.g. 80"/>
+                        </div>
+                        <div class="form-group">
+                            <label>Resource Saved</label>
+                            <input type="number" step="0.1" name="resource_saved"
+                                   placeholder="e.g. 40"/>
+                        </div>
+                        <div class="form-group">
+                            <label>Month</label>
+                            <select name="month">
+                                <option>January</option>
+                                <option>February</option>
+                                <option>March</option>
+                                <option>April</option>
+                                <option>May</option>
+                                <option>June</option>
+                                <option>July</option>
+                                <option>August</option>
+                                <option>September</option>
+                                <option>October</option>
+                                <option>November</option>
+                                <option>December</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Year</label>
+                            <input type="number" name="year"
+                                   placeholder="e.g. 2024" required/>
+                        </div>
+                        <div class="form-group">
+                            <label>Date & Time</label>
+                            <input type="datetime-local" name="datetime" required/>
+                        </div>
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn-submit">Add Record</button>
+                        <button type="reset" class="btn-reset">Clear</button>
+                    </div>
+                </form>
+            </div>
+            {% endif %}
+
+            <div class="table-box">
+                <h3>Recent Waste Records</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Area</th>
+                            <th>Waste (kg)</th>
+                            <th>Recycled (kg)</th>
+                            <th>Month</th>
+                            <th>Year</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in waste_data %}
+                        <tr>
+                            <td>{{ row.RecordID }}</td>
+                            <td>{{ row.Area_Name }}</td>
+                            <td>{{ row.Waste_Collected }}</td>
+                            <td>{{ row.Recycled_Waste }}</td>
+                            <td>{{ row.Month }}</td>
+                            <td>{{ row.Year }}</td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="6" style="text-align:center;color:#aaa;">
+                                No records yet
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="footer">Nainital — smart, clean, connected</div>
+</div>
+
+<script>
+// Show tab — remembers which tab was active
+function showTab(name) {
+    document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('tab-' + name).classList.add('active');
+    event.target.classList.add('active');
+    localStorage.setItem('activeTab', name);
+}
+
+// On page load — restore last active tab
+window.addEventListener('load', function() {
+    var activeTab = localStorage.getItem('activeTab') || 'pollution';
+
+    // Override with server-side active tab if upload just happened
+    {% if active_tab %}
+        activeTab = '{{ active_tab }}';
+    {% endif %}
+
+    document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+
+    var tabEl = document.getElementById('tab-' + activeTab);
+    if (tabEl) tabEl.classList.add('active');
+
+    // Activate correct button
+    document.querySelectorAll('.tab-btn').forEach(function(btn) {
+        if (btn.getAttribute('onclick').includes("'" + activeTab + "'")) {
+            btn.classList.add('active');
+        }
+    });
+
+    localStorage.setItem('activeTab', activeTab);
+});
+
+// Show selected file name
+function showFileName(input, labelId) {
+    var label = document.getElementById(labelId);
+    if (input.files.length > 0) {
+        label.textContent = '📄 ' + input.files[0].name;
+    }
+}
+
+// Auto hide alerts after 3 seconds
+setTimeout(function() {
+    var alerts = document.querySelectorAll('.alert');
+    alerts.forEach(function(a) {
+        a.style.transition = 'opacity 1s';
+        a.style.opacity = '0';
+        setTimeout(function() { a.style.display = 'none'; }, 1000);
+    });
+}, 3000);
+</script>
+<script>
+// Show selected file name
+function showFileName(input, labelId) {
+    var label = document.getElementById(labelId);
+    if (input.files.length > 0) {
+        label.textContent = '📄 ' + input.files[0].name;
+    }
+}
+
+// Plot pollution charts if data exists
+{% if show_pol_chart %}
+new Chart(document.getElementById('uploadPolAqi'), {
+    type: 'line',
+    data: {
+        labels: {{ pol_labels | tojson }},
+        datasets: [{
+            label: 'AQI',
+            data: {{ pol_aqi | tojson }},
+            borderColor: '#2d6a4f',
+            backgroundColor: 'rgba(45,106,79,0.1)',
+            borderWidth: 2,
+            fill: true,
+            tension: 0.4
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: { y: { beginAtZero: true } }
+    }
+});
+
+new Chart(document.getElementById('uploadPolPm'), {
+    type: 'bar',
+    data: {
+        labels: {{ pol_labels | tojson }},
+        datasets: [
+            {
+                label: 'PM2.5',
+                data: {{ pol_pm25 | tojson }},
+                backgroundColor: 'rgba(45,106,79,0.7)',
+                borderRadius: 4
+            },
+            {
+                label: 'PM10',
+                data: {{ pol_pm10 | tojson }},
+                backgroundColor: 'rgba(82,183,136,0.7)',
+                borderRadius: 4
+            }
+        ]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: { y: { beginAtZero: true } }
+    }
+});
+{% endif %}
+
+// Plot traffic charts if data exists
+{% if show_trf_chart %}
+new Chart(document.getElementById('uploadTrfVeh'), {
+    type: 'bar',
+    data: {
+        labels: {{ trf_labels | tojson }},
+        datasets: [{
+            label: 'Vehicles',
+            data: {{ trf_vehicles | tojson }},
+            backgroundColor: 'rgba(45,106,79,0.7)',
+            borderRadius: 4
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: { y: { beginAtZero: true } }
+    }
+});
+
+new Chart(document.getElementById('uploadTrfSpd'), {
+    type: 'line',
+    data: {
+        labels: {{ trf_labels | tojson }},
+        datasets: [{
+            label: 'Avg Speed',
+            data: {{ trf_speed | tojson }},
+            borderColor: '#52b788',
+            backgroundColor: 'rgba(82,183,136,0.1)',
+            borderWidth: 2,
+            fill: true,
+            tension: 0.4
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: { y: { beginAtZero: true } }
+    }
+});
+{% endif %}
+
+// Plot tourism charts if data exists
+{% if show_tour_chart %}
+new Chart(document.getElementById('uploadTourCount'), {
+    type: 'bar',
+    data: {
+        labels: {{ tour_labels | tojson }},
+        datasets: [{
+            label: 'Tourists',
+            data: {{ tour_count | tojson }},
+            backgroundColor: 'rgba(45,106,79,0.7)',
+            borderRadius: 4
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: { y: { beginAtZero: true } }
+    }
+});
+
+new Chart(document.getElementById('uploadTourHotel'), {
+    type: 'line',
+    data: {
+        labels: {{ tour_labels | tojson }},
+        datasets: [{
+            label: 'Occupancy %',
+            data: {{ tour_hotel | tojson }},
+            borderColor: '#52b788',
+            backgroundColor: 'rgba(82,183,136,0.1)',
+            borderWidth: 2,
+            fill: true,
+            tension: 0.4
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: { y: { beginAtZero: true } }
+    }
+});
+{% endif %}
+
+// Plot waste charts if data exists
+{% if show_wst_chart %}
+new Chart(document.getElementById('uploadWstBar'), {
+    type: 'bar',
+    data: {
+        labels: {{ wst_labels | tojson }},
+        datasets: [
+            {
+                label: 'Collected',
+                data: {{ wst_collected | tojson }},
+                backgroundColor: 'rgba(45,106,79,0.7)',
+                borderRadius: 4
+            },
+            {
+                label: 'Recycled',
+                data: {{ wst_recycled | tojson }},
+                backgroundColor: 'rgba(82,183,136,0.7)',
+                borderRadius: 4
+            }
+        ]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: { y: { beginAtZero: true } }
+    }
+});
+
+new Chart(document.getElementById('uploadWstRes'), {
+    type: 'bar',
+    data: {
+        labels: {{ wst_labels | tojson }},
+        datasets: [
+            {
+                label: 'Used',
+                data: {{ wst_used | tojson }},
+                backgroundColor: 'rgba(45,106,79,0.7)',
+                borderRadius: 4
+            },
+            {
+                label: 'Saved',
+                data: {{ wst_saved | tojson }},
+                backgroundColor: 'rgba(149,213,178,0.7)',
+                borderRadius: 4
+            }
+        ]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: { y: { beginAtZero: true } }
+    }
+});
+{% endif %}
+</script>
+
+</body>
+</html>

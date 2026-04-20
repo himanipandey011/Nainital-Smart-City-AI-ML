@@ -22,9 +22,10 @@
             align-items: center;
             height: 100vh;
         }
+
         .login-box {
             background: rgba(255, 255, 255, 0.15);
-            padding: 80px;
+            padding: 40px 50px;
             border-radius: 12px;
             width: 500px;
             box-shadow: 0 4px 15px rgba(0,0,0,0.3);
@@ -32,18 +33,42 @@
             border: 1px solid rgba(255, 255, 255, 0.3);
         }
 
-        .login-box h2 {
-            text-align: center;
-            color: #ffffff;
-            margin-bottom: 8px;
-            font-size: 25px;
+        /* ── Tabs ── */
+        .tab-row {
+            display: flex;
+            margin-bottom: 24px;
+            border-bottom: 1px solid rgba(255,255,255,0.3);
         }
 
-        .login-box p {
-            text-align: center;
-            color: rgba(255, 255, 255, 0.8);
-            font-size: 13px;
-            margin-bottom: 24px;
+        .tab-btn {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            background: transparent;
+            color: rgba(255,255,255,0.5);
+            font-size: 15px;
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            margin-bottom: -1px;
+            transition: all 0.2s;
+            width: auto;
+            margin-top: 0;
+        }
+
+        .tab-btn.active {
+            color: #ffffff;
+            border-bottom: 2px solid #ffffff;
+            font-weight: 600;
+        }
+
+        .tab-btn:hover {
+            color: #ffffff;
+            background: transparent;
+        }
+
+        /* ── Form ── */
+        .form-group {
+            margin-bottom: 16px;
         }
 
         .form-group label {
@@ -53,56 +78,67 @@
             margin-bottom: 6px;
         }
 
-        .footer {
-            text-align: center;
-            margin-top: 20px;
-            font-size: 12px;
-            color: rgba(255, 255, 255, 0.7);
-        }
-
-        .form-group {
-            margin-bottom: 16px;
-        }
-
         .form-group input {
             width: 100%;
             padding: 10px 14px;
-            border: 1px solid #ddd;
+            border: 1px solid rgba(255,255,255,0.4);
             border-radius: 8px;
             font-size: 14px;
             outline: none;
+            background: rgba(255,255,255,0.15);
+            color: #ffffff;
+        }
+
+        .form-group input::placeholder {
+            color: rgba(255,255,255,0.5);
         }
 
         .form-group input:focus {
-            border-color: #2d6a4f;
+            border-color: #ffffff;
+            background: rgba(255,255,255,0.2);
         }
 
-        button {
+        .btn-submit {
             width: 100%;
             padding: 12px;
             background: #2d6a4f;
             color: white;
             border: none;
             border-radius: 8px;
-            font-size: 18px;
+            font-size: 16px;
             cursor: pointer;
             margin-top: 8px;
+            transition: background 0.2s;
         }
 
-        button:hover {
+        .btn-submit:hover {
             background: #1e4d38;
         }
 
+        /* ── Alerts ── */
         .error {
-            background: #ffe0e0;
-            color: #c0392b;
+            background: rgba(255,0,0,0.2);
+            color: #ffe0e0;
             padding: 10px;
             border-radius: 8px;
-            font-size: 15px;
+            font-size: 13px;
             text-align: center;
             margin-top: 14px;
+            border: 1px solid rgba(255,0,0,0.3);
         }
 
+        .success {
+            background: rgba(45,106,79,0.4);
+            color: #d8f3dc;
+            padding: 10px;
+            border-radius: 8px;
+            font-size: 13px;
+            text-align: center;
+            margin-top: 14px;
+            border: 1px solid rgba(45,106,79,0.5);
+        }
+
+        /* ── Header & Footer ── */
         .header {
             position: fixed;
             top: 0;
@@ -115,6 +151,17 @@
             z-index: 100;
         }
 
+        .header h2 {
+            color: #1e4d38;
+            font-size: 20px;
+            margin-bottom: 2px;
+        }
+
+        .header p {
+            color: #555;
+            font-size: 12px;
+        }
+
         .page-footer {
             position: fixed;
             bottom: 0;
@@ -125,53 +172,309 @@
             backdrop-filter: blur(6px);
             text-align: center;
             z-index: 100;
+            color: #555;
+            font-size: 12px;
         }
 
-        
+        /* ── Viewer note ── */
+        .viewer-note {
+            font-size: 11px;
+            color: rgba(255,255,255,0.6);
+            text-align: center;
+            margin-top: 12px;
+        }
+        .input-error {
+            border-color: #ff6b6b !important;
+            background: rgba(255,0,0,0.1) !important;
+        }
+
+        .input-success {
+            border-color: #52b788 !important;
+            background: rgba(45,106,79,0.1) !important;
+        }
+
+        .field-error {
+            font-size: 11px;
+            color: #ffb3b3;
+            margin-top: 4px;
+            display: none;
+        }
+
+        .field-error.show {
+            display: block;
+        }
     </style>
 </head>
 <body>
-   <div class="header">
+
+    <div class="header">
         <h2>🏔 Nainital Smart City</h2>
         <p>AI and ML Based Smart City Analysis</p>
     </div>
 
     <div class="login-box">
-        <h2>Login</h2>
-       
 
-        <form method="POST">
-            <div class="form-group">
-                <label>Username</label>
-                <input type="text" name="username" placeholder="Enter username" required/>
-            </div>
-            <div class="form-group">
-                <label>Password</label>
-                <input type="password" name="password" placeholder="Enter password" required/>
-            </div>
-            <button type="submit">Login</button>
-        </form>
-
-        {% if error %}
-            <div class="error">{{ error }}</div>
-        {% endif %}
-        <div class="footer">
-            Sign-up
+        <!-- Tab buttons -->
+        <div class="tab-row">
+            <button class="tab-btn {% if not show_register %}active{% endif %}"
+                    id="tab-login"
+                    onclick="showForm('login')">
+                Login
+            </button>
+            <button class="tab-btn {% if show_register %}active{% endif %}"
+                    id="tab-register"
+                    onclick="showForm('register')">
+                Create Account
+            </button>
         </div>
+
+        <!-- Login Form -->
+        <div id="form-login"
+             {% if show_register %}style="display:none;"{% endif %}>
+            <form method="POST" action="/">
+                <input type="hidden" name="form_type" value="login"/>
+                <div class="form-group">
+                    <label>Username</label>
+                    <input type="text" name="username"
+                           placeholder="Enter username" required/>
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" name="password"
+                           placeholder="Enter password" required/>
+                </div>
+                <button type="submit" class="btn-submit">Login</button>
+            </form>
+            {% if success %}
+                <div class="success">✅ {{ success }}</div>
+            {% endif %}
+
+            {% if error %}
+                <div class="error">{{ error }}</div>
+            {% endif %}
+        </div>
+
+        <!-- Register Form -->
+        <div id="form-register"
+            {% if not show_register %}style="display:none;"{% endif %}>
+            <form method="POST" action="/" onsubmit="return validateForm()">
+                <input type="hidden" name="form_type" value="register"/>
+
+                <div class="form-group">
+                    <label>Full Name</label>
+                    <input type="text" name="reg_name" id="reg_name"
+                        placeholder="e.g. Rahul Sharma"
+                        oninput="validateName()" required/>
+                    <span class="field-error" id="err-name">
+                        Name must be at least 3 characters.
+                    </span>
+                </div>
+
+                <div class="form-group">
+                    <label>Username</label>
+                    <input type="text" name="reg_username" id="reg_username"
+                        placeholder="Choose a username"
+                        oninput="validateUsername()" required/>
+                        
+                    <span class="field-error" id="err-username">
+                        Username must be 4-20 characters,
+                        letters and numbers only.
+                    </span>
+                </div>
+
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" name="reg_password" id="reg_password"
+                        placeholder="Min 6 characters"
+                        oninput="validatePassword()" required/>
+                    <span class="field-error" id="err-password">
+                        Password must be at least 6 characters.
+                    </span>
+                </div>
+
+                <div class="form-group">
+                    <label>Confirm Password</label>
+                    <input type="password" name="reg_confirm" id="reg_confirm"
+                        placeholder="Repeat password"
+                        oninput="validateConfirm()" required/>
+                    <span class="field-error" id="err-confirm">
+                        Passwords do not match.
+                    </span>
+                </div>
+
+                <button type="submit" class="btn-submit">
+                    Create Account
+                </button>
+            </form>
+            <p class="viewer-note">
+                New accounts are created as Viewer.
+                Contact Admin to upgrade your role.
+            </p>
+        </div>
+
+        
+
     </div>
 
     <div class="page-footer">
         Nainital — smart, clean, connected
     </div>
+
     <script>
+    function showForm(name) {
+        var isLogin    = name === 'login';
+        var isRegister = name === 'register';
+
+        document.getElementById('form-login').style.display =
+            isLogin ? 'block' : 'none';
+        document.getElementById('form-register').style.display =
+            isRegister ? 'block' : 'none';
+
+        document.getElementById('tab-login').className =
+            'tab-btn' + (isLogin ? ' active' : '');
+        document.getElementById('tab-register').className =
+            'tab-btn' + (isRegister ? ' active' : '');
+    }
+
+    // Auto hide error after 3 seconds
     setTimeout(function() {
-        var error = document.querySelector('.error');
-        if (error) {
-            error.style.transition = 'opacity 1s';
-            error.style.opacity = '0';
-            setTimeout(function() { error.style.display = 'none'; }, 1000);
+        var el = document.querySelector('.error');
+        if (el) {
+            el.style.transition = 'opacity 1s';
+            el.style.opacity    = '0';
+            setTimeout(function() { el.style.display = 'none'; }, 1000);
         }
-    }, 300);
-</script>
+    }, 3000);
+
+    // Auto hide success after 4 seconds
+    setTimeout(function() {
+        var el = document.querySelector('.success');
+        if (el) {
+            el.style.transition = 'opacity 1s';
+            el.style.opacity    = '0';
+            setTimeout(function() { el.style.display = 'none'; }, 1000);
+        }
+    }, 4000);
+    // ── Real-time validation functions ──
+
+    function validateName() {
+        var input = document.getElementById('reg_name');
+        var error = document.getElementById('err-name');
+        var val   = input.value.trim();
+
+        if (val.length > 0 && val.length < 3) {
+            input.classList.add('input-error');
+            input.classList.remove('input-success');
+            error.classList.add('show');
+            return false;
+        } else if (val.length >= 3) {
+            input.classList.remove('input-error');
+            input.classList.add('input-success');
+            error.classList.remove('show');
+            return true;
+        }
+        return false;
+    }
+
+    function validateUsername() {
+        var input = document.getElementById('reg_username');
+        var error = document.getElementById('err-username');
+        var val   = input.value.trim();
+
+        if (val.length === 0) {
+            error.style.display     = 'none';
+            input.style.borderColor = '';
+            return false;
+        } else if (val.length < 4) {
+            error.textContent       = 'Username must be at least 4 characters.';
+            error.style.display     = 'block';
+            input.style.borderColor = '#ff6b6b';
+            return false;
+        } else if (val.length > 20) {
+            error.textContent       = 'Username cannot exceed 20 characters.';
+            error.style.display     = 'block';
+            input.style.borderColor = '#ff6b6b';
+            return false;
+        } else if (!/^[a-zA-Z0-9_]+$/.test(val)) {
+            error.textContent       = 'Only letters, numbers and _ allowed.';
+            error.style.display     = 'block';
+            input.style.borderColor = '#ff6b6b';
+            return false;
+        } else {
+            error.style.display     = 'none';
+            input.style.borderColor = '#52b788';
+            return true;        // ← this was missing!
+        }
+    }
+    
+
+
+
+    function validatePassword() {
+        var input = document.getElementById('reg_password');
+        var error = document.getElementById('err-password');
+        var val   = input.value;
+
+        if (val.length > 0 && val.length < 6) {
+            input.classList.add('input-error');
+            input.classList.remove('input-success');
+            error.textContent =
+                'Password must be at least 6 characters.';
+            error.classList.add('show');
+            return false;
+        } else if (val.length >= 6) {
+            input.classList.remove('input-error');
+            input.classList.add('input-success');
+            error.classList.remove('show');
+
+            // Also re-validate confirm field if already typed
+            var confirm = document.getElementById('reg_confirm');
+            if (confirm.value.length > 0) {
+                validateConfirm();
+            }
+            return true;
+        }
+        return false;
+    }
+
+    function validateConfirm() {
+        var input   = document.getElementById('reg_confirm');
+        var error   = document.getElementById('err-confirm');
+        var pw      = document.getElementById('reg_password').value;
+        var confirm = input.value;
+
+        if (confirm.length > 0 && confirm !== pw) {
+            input.classList.add('input-error');
+            input.classList.remove('input-success');
+            error.classList.add('show');
+            return false;
+        } else if (confirm.length > 0 && confirm === pw) {
+            input.classList.remove('input-error');
+            input.classList.add('input-success');
+            error.classList.remove('show');
+            return true;
+        }
+        return false;
+    }
+
+    // ── Final check before form submit ──
+    function validateForm() {
+        var n1 = validateName();
+        var n2 = validateUsername();
+        var n3 = validatePassword();
+        var n4 = validateConfirm();
+
+        if (!n1 || !n2 || !n3 || !n4) {
+            return false;   // stop form submission
+        }
+        return true;
+    }
+
+    // ↓ ADD THIS AT THE END — just before </script>
+    {% if success %}
+        showForm('login');
+    {% endif %}
+    </script>
+
 </body>
 </html>

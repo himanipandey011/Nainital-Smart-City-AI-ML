@@ -278,21 +278,22 @@
     </div>
     <div class="sidebar-menu">
         <div class="menu-label">Main</div>
-        <a href="/dashboard" class="menu-item active"><span>📊</span> Dashboard</a>
+        <a href="/dashboard" class="menu-item"><span>📊</span> Dashboard</a>
 
+        {% if session['user']['Role'] == 'Admin' or session['user']['Role'] == 'Analyst' %}
         <div class="menu-label">Data</div>
-        <a href="#" class="menu-item"><span>🌫</span> Pollution</a>
-        <a href="#" class="menu-item"><span>🚗</span> Traffic</a>
-        <a href="#" class="menu-item"><span>🧳</span> Tourism</a>
-        <a href="#" class="menu-item"><span>♻️</span> Waste</a>
+        <a href="/data" class="menu-item"><span>🌫</span> Data Management</a>
 
         <div class="menu-label">Analysis</div>
-        <a href="#" class="menu-item"><span>🤖</span> ML Predictions</a>
-        <a href="#" class="menu-item"><span>📈</span> Reports</a>
+        <a href="/predictions" class="menu-item"><span>🤖</span> ML Predictions</a>
+        {% endif %}
+
+        <div class="menu-label">Reports</div>
+        <a href="/reports" class="menu-item"><span>📈</span> Reports</a>
 
         {% if session['user']['Role'] == 'Admin' %}
         <div class="menu-label">Admin</div>
-        <a href="#" class="menu-item"><span>👥</span> Manage Users</a>
+        <a href="/users" class="menu-item"><span>👥</span> Manage Users</a>
         {% endif %}
     </div>
 </div>
